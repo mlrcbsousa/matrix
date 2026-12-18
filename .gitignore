@@ -6,3 +6,4 @@ target
 
 # TypeScript - [TODO] remove after having removed exercises folder with node_modules
 node_modules
+*.pdf
