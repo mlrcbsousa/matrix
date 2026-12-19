@@ -962,9 +962,9 @@ mod tests {
                     (Vector::from([1]), 1.),
                     (Vector::from([0, 0]), 0.),
                     (Vector::from([1, 0]), 1.),
-                    (Vector::from([2, 1]), 2.236067977),
-                    (Vector::from([4, 2]), 4.472135955),
-                    (Vector::from([-4, -2]), 4.472135955),
+                    (Vector::from([2, 1]), 2.236_068),
+                    (Vector::from([4, 2]), 4.472_136),
+                    (Vector::from([-4, -2]), 4.472_136),
                 ];
 
                 for (v, expected) in test_cases {
@@ -1036,7 +1036,7 @@ mod tests {
         fn test_cosine_45_degrees() {
             let v1 = Vector::from([1.0, 0.0]);
             let v2 = Vector::from([1.0, 1.0]);
-            assert!((angle_cos(&v1, &v2) - 0.7071067812).abs() < 1e-7);
+            assert!((angle_cos(&v1, &v2) - 0.707_106_77).abs() < 1e-7);
         }
 
         #[test]
@@ -1069,7 +1069,7 @@ mod tests {
             fn test_cosine_45_degrees() {
                 let v1 = Vector::from([8, 7]);
                 let v2 = Vector::from([3, 2]);
-                assert!((angle_cos(&v1, &v2) - 0.9914542955425437).abs() < 1e-6);
+                assert!((angle_cos(&v1, &v2) - 0.991_454_3).abs() < 1e-6);
             }
 
             #[test]
@@ -1083,14 +1083,14 @@ mod tests {
             fn test_cosine_30_degrees() {
                 let v1 = Vector::from([4, 2]);
                 let v2 = Vector::from([1, 1]);
-                assert!((angle_cos(&v1, &v2) - 0.9486832980505138).abs() < 1e-6);
+                assert!((angle_cos(&v1, &v2) - 0.948_683_3).abs() < 1e-6);
             }
 
             #[test]
             fn test_cosine_150_degrees() {
                 let v1 = Vector::from([-7, 3]);
                 let v2 = Vector::from([6, 4]);
-                assert!((angle_cos(&v1, &v2) + 0.5462677805469223).abs() < 1e-6);
+                assert!((angle_cos(&v1, &v2) + 0.546_267_8).abs() < 1e-6);
             }
         }
     }

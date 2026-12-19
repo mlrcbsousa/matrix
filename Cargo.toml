@@ -17,7 +17,15 @@ features = ["user-hooks"]
 [lib]
 name = "matrix"
 path = "src/lib.rs"
+# rlib for Rust users, cdylib for the WebAssembly build of the playground
+crate-type = ["rlib", "cdylib"]
 
 [[bin]]
 name = "matrix"
 path = "src/main.rs"
+
+[profile.release]
+# small .wasm for the playground
+opt-level = "s"
+lto = true
+panic = "abort"

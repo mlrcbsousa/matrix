@@ -1,0 +1,30 @@
+---
+title: Testing
+description: "Rust unit and doc tests, formatting and clippy in CI, and Playwright tests that check the WebAssembly build gives the same answers in the browser."
+---
+
+```sh
+cargo test                                   # 235 unit tests, 46 doc tests
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo clippy --target wasm32-unknown-unknown --lib -- -D warnings
+make e2e                                     # the docs site and the playground
+```
+
+The `Test` workflow runs all of the Rust checks on every push and pull request. The `Docs and demo` workflow builds the WebAssembly module, the playground and this site, runs Playwright on the build, deploys `main`, then runs the same tests against the live site.
+
+## Browser tests
+
+`web/e2e/demo.spec.ts` calls the WebAssembly module with the same matrices the Rust tests use, so a broken build or bridge fails CI:
+
+| Check | Expected |
+| --- | --- |
+| det of diag(2, 2, 2) | 8 |
+| det of a 4×4 | 1032 |
+| inverse of [[4, 7], [2, 6]] | [[0.6, −0.7], [−0.2, 0.4]] |
+| inverse of [[1, 2], [2, 4]] | none |
+| rank of a 3×4 with two equal rows | 2 |
+
+It also drags î on the canvas, on desktop and a phone, and checks that A and its determinant follow. The other specs check every docs page, its links and images, the link-preview tags, and that phone inputs are 16px so iOS does not zoom.
+
+A pre-commit hook (cargo-husky) runs tests, fmt, clippy, docs and the build locally.

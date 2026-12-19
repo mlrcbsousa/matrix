@@ -4,6 +4,16 @@
 # Rust
 target
 
-# TypeScript - [TODO] remove after having removed exercises folder with node_modules
+# Node
 node_modules
 *.pdf
+
+# docs site and playground (make docs)
+site/
+.serve/
+web/dist/
+web/test-results/
+web/playwright-report/
+web/src/matrix.wasm.gen.ts
+website/out/
+website/.next/

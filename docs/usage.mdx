@@ -1,0 +1,55 @@
+---
+title: Usage
+description: "Run the demo binary, add the crate to a project, and use vectors and matrices over f32, i32 or complex numbers."
+---
+
+## Run the demo
+
+```sh
+git clone https://github.com/mlrcbsousa/matrix.git
+cd matrix
+cargo run            # every operation, one after the other
+cargo run -- ex11    # one group: determinants
+cargo run -- --help  # the list of groups
+```
+
+## Use it as a library
+
+```toml
+[dependencies]
+matrix = { git = "https://github.com/mlrcbsousa/matrix" }
+```
+
+```rust
+use matrix::{Matrix, Vector, lerp, cross_product};
+
+let a = Matrix::from([[4., 7.], [2., 6.]]);
+assert_eq!(a.determinant(), 10.);
+let inv = a.inverse().unwrap();       // Err(Singular) when det = 0
+let v = Vector::from([1., 1.]);
+let w = a.mul_vec(&v);                // [11, 8]
+let mid = lerp(Vector::from([0., 0.]), Vector::from([2., 4.]), 0.5);
+let z = cross_product(&Vector::from([1., 0., 0.]), &Vector::from([0., 1., 0.]));
+```
+
+`add`, `sub` and `scl` change the value in place, like `+=`. Most operations panic when the sizes do not match; `inverse` returns a `Result`.
+
+## Complex numbers
+
+Any type that implements `Scalar` works in a `Vector` or a `Matrix`. The crate implements it for `f32`, `i32` and `Complex`:
+
+```rust
+use matrix::{Complex, Matrix};
+
+let i = Complex::new(0., 1.);
+let m = Matrix::from([[i, Complex::new(1., 0.)], [Complex::new(1., 0.), i]]);
+let d = m.determinant();              // i·i − 1·1 = −2
+```
+
+## Build the playground
+
+```sh
+make web     # cargo build --target wasm32-unknown-unknown, then the page in web/dist
+make docs    # this site in site/, with the playground at /demo/ and rustdoc at /reference/
+make e2e     # Playwright on the built site
+```

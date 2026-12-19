@@ -1,0 +1,29 @@
+---
+title: Development
+description: "Toolchain, Make targets, and how the docs site, the playground and the rustdoc API are built and deployed."
+---
+
+## Needs
+
+- Rust stable with the `wasm32-unknown-unknown` target: `rustup target add wasm32-unknown-unknown`
+- Node 22 for the playground and the docs site
+
+## Make targets
+
+| Target | What it does |
+| --- | --- |
+| `make test` | cargo test, fmt check and clippy |
+| `make wasm` | the WebAssembly module in target/ |
+| `make web` | the playground in web/dist |
+| `make docs` | this site in site/: pages, playground at /demo/, rustdoc at /reference/ |
+| `make e2e` | Playwright on site/ (`SITE_URL=…` for the live one) |
+
+## Layout
+
+- `docs/`: these pages (MDX) and their images
+- `web/`: the playground (TypeScript, bundled with esbuild into one HTML file with the module inlined)
+- `website/`: the docs site template (Fumadocs, exported as static files)
+
+## Link-preview cards
+
+`cd web && npm run og` renders the 1200×630 cards in `docs/assets/` from `web/og.cards.json`, using a screenshot of the playground.

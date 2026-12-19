@@ -1,0 +1,18 @@
+[
+  {
+    "out": "../docs/assets/og.jpg",
+    "path": "matrix",
+    "title": ["Linear algebra", "from scratch."],
+    "meta": "rust · webassembly · determinants · inverses · rank",
+    "image": "../docs/assets/plane.png",
+    "position": "50% 50%"
+  },
+  {
+    "out": "../docs/assets/og-demo.jpg",
+    "path": "matrix/playground",
+    "title": ["Drag the arrows,", "watch det A."],
+    "meta": "a rust library running as webassembly",
+    "image": "../docs/assets/plane.png",
+    "position": "50% 50%"
+  }
+]

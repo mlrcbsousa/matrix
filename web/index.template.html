@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix playground</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M5 3H3v10h2M11 3h2v10h-2%22 stroke=%22%23f2f2f0%22 stroke-width=%221.5%22 fill=%22none%22/%3E%3Cpath d=%22M6 10l4-4%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="A linear algebra library in Rust, running in your browser as WebAssembly: determinants, inverses, row echelon form, rank and products of matrices up to 4×4, and a 2×2 matrix drawn as a transform of the plane.">
+<link rel="canonical" href="__SITE_URL__/demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="matrix · manuel.software">
+<meta property="og:url" content="__SITE_URL__/demo/">
+<meta property="og:title" content="Matrix playground">
+<meta property="og:description" content="Drag two arrows and watch the determinant become an area. Every answer comes from a Rust library compiled to WebAssembly.">
+<meta property="og:image" content="__SITE_URL__/demo/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The playground: a 2×2 matrix as a transform of the plane, the unit square becoming a parallelogram whose area is the determinant">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Matrix playground">
+<meta name="twitter:description" content="Determinants, inverses and row echelon form from a Rust library running as WebAssembly.">
+<meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<meta name="claude:search" content="A browser playground for a from-scratch Rust linear algebra library compiled to WebAssembly. Edit matrices up to 4 by 4 and compute the determinant, inverse (adjugate over determinant), reduced row echelon form, rank, trace, transpose, matrix product and matrix-vector product. A 2 by 2 matrix is drawn as a linear transform of the plane with draggable basis vectors; the image of the unit square has the determinant as its signed area.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e;
+    --grid: rgba(29, 63, 216, .35); --area-fill: rgba(29, 63, 216, .18); --flip-fill: rgba(179, 38, 30, .18); --i: #1b7a3a; --j: #b3261e;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80;
+    --grid: rgba(123, 147, 255, .4); --area-fill: rgba(123, 147, 255, .22); --flip-fill: rgba(255, 138, 128, .22); --i: #6fd38f; --j: #ff8a80; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); font-variant-ligatures: none; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; } .mark .path { color: var(--muted-fg); font-weight: 400; }
+  nav.top { display: flex; gap: 6px; margin-left: auto; }
+  button, .btn, select { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  button:hover, .btn:hover, select:hover { border-color: var(--fg); } button:disabled, select:disabled { opacity: .5; cursor: default; }
+  select { background: var(--bg); padding: 6px 8px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 16px; }
+  h1 { font: 600 clamp(24px, 6vw, 36px)/1.1 var(--mono); letter-spacing: -0.02em; margin: 4px 0 0; }
+  .lead { color: var(--muted-fg); margin: 0; max-width: 62ch; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: var(--muted); display: grid; gap: 12px; min-width: 0; align-content: start; }
+  .card[hidden] { display: none; }
+  h2 { font: 600 16px var(--mono); margin: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row label { font: 12px var(--mono); color: var(--muted-fg); display: inline-flex; gap: 6px; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 76px)); gap: 6px; padding: 6px 10px; border-left: 2px solid var(--fg); border-right: 2px solid var(--fg); border-radius: 6px; justify-content: start; width: max-content; max-width: 100%; }
+  .grid input { width: 100%; min-width: 0; font: 16px var(--mono); text-align: right; padding: 8px 6px; min-height: 40px; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; }
+  .grid input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .grid input[aria-invalid] { border-color: var(--err); }
+  #ops { display: flex; flex-wrap: wrap; gap: 6px; }
+  #ops button { font: 600 14px var(--mono); }
+  #ops button[aria-pressed=true] { border-color: var(--accent); background: var(--bg); box-shadow: inset 0 -3px var(--accent); }
+  #op-about, #note { margin: 0; color: var(--muted-fg); font-size: 14px; }
+  #note { min-height: 3lh; } /* reserved, so the plane does not move under a finger while dragging */
+  .mat { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: 4px 18px; padding: 8px 14px; border-left: 2px solid var(--fg); border-right: 2px solid var(--fg); border-radius: 6px; width: max-content; max-width: 100%; overflow-x: auto; font: 600 17px var(--mono); justify-items: end; }
+  .value { margin: 0; font: 600 17px var(--mono); }
+  .value.scalar { font-size: 32px; letter-spacing: -0.02em; }
+  #plane { width: 100%; aspect-ratio: 1; max-height: 460px; touch-action: none; display: block; background: var(--bg); border-radius: 6px; border: 1px solid var(--border); }
+  #plane-card[data-on=false] #plane { display: none; }
+  #plane-card[data-on=true] #plane-off { display: none; }
+  .hint { margin: 0; font: 12px var(--mono); color: var(--faint); }
+  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
+  footer a { color: inherit; }
+  @media (min-width: 900px) { .cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; } .stack { display: grid; gap: 16px; } }
+  @media (max-width: 899px) { .cols2, .stack { display: grid; gap: 16px; } }
+  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"><b>~/&gt;</b> matrix <span class="path">~/playground</span></span>
+  <nav class="top"><button data-share>Share</button><a class="btn" href="../">Docs</a></nav>
+</header>
+<main>
+  <div><h1>Matrix playground</h1>
+  <p class="lead">A linear algebra library written from scratch in Rust, running here as WebAssembly. Edit A, pick an operation, and drag the arrows to see a 2×2 matrix move the plane.</p></div>
+  <div class="cols2">
+  <div class="stack">
+  <section class="card" aria-label="Matrix A">
+    <h2>Matrix A</h2>
+    <div class="row">
+      <label>rows <select id="a-rows" aria-label="rows of A"></select></label>
+      <label>cols <select id="a-cols" aria-label="columns of A"></select></label>
+      <select id="presets" aria-label="examples"><option value="">examples…</option></select>
+      <button id="identity">identity</button>
+    </div>
+    <div class="grid" id="a"></div>
+  </section>
+  <section class="card" id="b-card" aria-label="Second operand" hidden>
+    <h2 id="b-title">Matrix B</h2>
+    <div class="row" id="b-size"><label>cols <select id="b-cols" aria-label="columns of B"></select></label></div>
+    <div class="grid" id="b"></div>
+  </section>
+  <section class="card" aria-label="Operation">
+    <div id="ops" role="group" aria-label="operations"></div>
+    <h2 id="op-title"></h2>
+    <p id="op-about"></p>
+    <div id="result" aria-live="polite"></div>
+    <p id="note"></p>
+  </section>
+  </div>
+  <section class="card" id="plane-card" aria-label="The plane">
+    <h2>A as a transform of the plane</h2>
+    <canvas id="plane" aria-label="the unit square and its image under A"></canvas>
+    <p class="hint" id="plane-off">Set A to 2×2 to draw it.</p>
+    <p class="hint">Drag the tips of î and ĵ, the columns of A. The dashed square has area 1; its image has area |det A|, red when A flips the plane.</p>
+  </section>
+  </div>
+</main>
+<footer><span>Every answer is computed by the Rust library (src/), compiled to WebAssembly</span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/matrix">source</a></span></footer>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
