@@ -3,8 +3,6 @@
 // as a transform of the plane, with the determinant as the signed area of the
 // unit square's image; drag the arrow tips to change it.
 import { load, type Engine, type M } from "./engine";
-import type { Space, View3d } from "./mode3d";
-import { loadScript } from "./vendor/scene-kit/load";
 
 type Op = "det" | "inverse" | "rref" | "rank" | "trace" | "transpose" | "mul" | "mulvec";
 const OPS: { id: Op; label: string; about: string; square?: true; b?: "matrix" | "vector" }[] = [
@@ -38,7 +36,7 @@ const fmt = (v: number) => {
 const shape = (rows: number, cols: number, fill = 0): M => Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => (fill === 1 && r === c ? 1 : 0)));
 const resize = (m: M, rows: number, cols: number): M => Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => m[r]?.[c] ?? (r === c ? 1 : 0)));
 
-const state = { a: [[2, 1], [1, 3]] as M, b: [[1, 0], [0, 1]] as M, v: [1, 1], op: "det" as Op, space: false };
+const state = { a: [[2, 1], [1, 3]] as M, b: [[1, 0], [0, 1]] as M, v: [1, 1], op: "det" as Op };
 let engine: Engine;
 
 // --- matrix editors -------------------------------------------------------
@@ -160,15 +158,8 @@ function view() {
 }
 
 function plane() {
-  const card = $("#plane-card");
-  const square = state.a.length === state.a[0].length;
   const two = state.a.length === 2 && state.a[0].length === 2;
-  card.dataset.mode = state.space ? "3d" : "2d";
-  card.dataset.on = String(state.space ? square : two);
-  $("#plane-title").textContent = state.space ? "A as a transform of space" : "A as a transform of the plane";
-  $("#plane-off").textContent = state.space ? "Set A to a square matrix to draw it." : "Set A to 2×2 to draw it.";
-  $("#btn3d").setAttribute("aria-pressed", String(state.space));
-  if (state.space) return space(square);
+  $("#plane-card").dataset.on = String(two);
   if (!two) return;
   fit();
   const { c, r, px, cx, cy } = view();
@@ -241,68 +232,6 @@ function dragging() {
   c.addEventListener("pointercancel", stop);
 }
 
-// --- space (3D, an extra view loaded on demand) ---------------------------
-
-let view3d: View3d | null = null, loading = false;
-
-// Where A sends the point p of space. 2×2 and 1×1 leave the other axes alone;
-// a 4×4 acts on (x, y, z, 1) and divides by w, so it can translate and project.
-function image(p: number[]): number[] {
-  const n = state.a.length;
-
-  if (n === 4) {
-    const [x, y, z, w] = engine.mulVec(state.a, [...p, 1]);
-
-    return [x / w, y / w, z / w];
-  }
-
-  return [...engine.mulVec(state.a, p.slice(0, n)), ...p.slice(n)];
-}
-
-function space(square: boolean) {
-  if (!view3d || !square) return;
-
-  const css = getComputedStyle(document.documentElement);
-  const col = (n: string) => css.getPropertyValue(n).trim();
-  const n = state.a.length;
-  const s: Space = {
-    corners: window.matrix3d.CORNERS.map(image),
-    basis: [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(image),
-    det: n <= 3 ? engine.det(state.a) : null,
-    colors: { fg: col("--fg"), faint: col("--faint"), fill: col("--accent"), flip: col("--err"), i: col("--i"), j: col("--j"), k: col("--k"), bg: col("--bg") },
-  };
-  view3d.update(s);
-}
-
-async function setSpace(on: boolean) {
-  if (loading) return;
-
-  if (!on) {
-    view3d?.dispose();
-    view3d = null;
-    state.space = false;
-    update(false);
-
-    return;
-  }
-
-  const btn = $("#btn3d");
-  loading = true;
-  btn.setAttribute("aria-busy", "true");
-  try {
-    await loadScript("mode3d.js");
-    view3d = window.matrix3d.mount($("#space"));
-    state.space = true;
-  } catch (e) {
-    $("#plane-off").textContent = String((e as Error).message ?? e);
-  } finally {
-    loading = false;
-    btn.removeAttribute("aria-busy");
-  }
-
-  update(false);
-}
-
 // --- share links: #op=det&a=2,1;1,3&b=…&v=… ---------------------------------
 
 const enc = (m: M) => m.map((r) => r.map(fmt).join(",")).join(";");
@@ -317,7 +246,6 @@ function encode() {
   const op = OPS.find((o) => o.id === state.op)!;
   if (op.b === "matrix") p.set("b", enc(state.b));
   if (op.b === "vector") p.set("v", state.v.map(fmt).join(","));
-  if (state.space) p.set("m", "3d");
   return p.toString().replace(/%2C/g, ",").replace(/%3B/g, ";");
 }
 function decode() {
@@ -328,14 +256,13 @@ function decode() {
   state.b = dec(p.get("b")) ?? state.b;
   const v = dec(p.get("v"));
   if (v) state.v = v[0];
-  return p.get("m") === "3d";
 }
 
 // --- start ----------------------------------------------------------------
 
 async function main() {
   engine = await load();
-  const open3d = decode();
+  decode();
   $("#ops").replaceChildren(...OPS.map((o) => {
     const b = document.createElement("button");
     b.dataset.op = o.id; b.textContent = o.label;
@@ -347,21 +274,16 @@ async function main() {
   presets.onchange = () => { if (PRESETS[presets.value]) { state.a = PRESETS[presets.value].map((r) => r.slice()); if (state.a.length !== state.a[0].length && OPS.find((o) => o.id === state.op)!.square) state.op = "rank"; update(); } presets.value = ""; };
   $("#identity").onclick = () => { state.a = shape(state.a.length, state.a[0].length, 1); update(); };
   dragging();
-  $("#btn3d").onclick = () => setSpace(!state.space);
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "t" && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) && !e.metaKey && !e.ctrlKey) setSpace(!state.space);
-  });
   new ResizeObserver(() => plane()).observe(canvas());
-  window.addEventListener("hashchange", () => { if (decode() !== state.space) void setSpace(!state.space); update(); });
+  window.addEventListener("hashchange", () => { decode(); update(); });
   document.querySelector<HTMLButtonElement>("[data-share]")!.onclick = async () => {
     const url = location.href;
     try { if (navigator.share) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); $("[data-share]").textContent = "Copied"; } } catch { /* cancelled */ }
   };
   update();
-  if (open3d) await setSpace(true);
   document.body.dataset.ready = "true";
 }
 
 // For tests: the engine, and a way to set the state directly.
-Object.assign(globalThis, { mx: { get engine() { return engine; }, get view3d() { return view3d; }, state } });
+Object.assign(globalThis, { mx: { get engine() { return engine; }, state } });
 main().catch((e) => { document.body.dataset.ready = "error"; $("#result").textContent = String(e); });
