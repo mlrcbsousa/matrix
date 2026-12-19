@@ -640,7 +640,7 @@ fn exercise_10() {
     println!("\nReduced Row Echelon Form (second row zeros out):");
     m2.row_echelon().print();
 
-    // Example 3: The 3x5 matrix from subject example
+    // Example 3: The 3x5 matrix from the reference examples
     let m3 = Matrix::from([
         [8.0, 5.0, -2.0, 4.0, 28.0],
         [4.0, 2.5, 20.0, 4.0, -4.0],
@@ -699,20 +699,20 @@ fn exercise_11() {
     m.print();
     println!("Determinant: {}", m.determinant());
 
-    // 3x3 matrix from subject example
+    // 3x3 matrix from the reference examples
     let m = Matrix::from([[8.0, 5.0, -2.0], [4.0, 7.0, 20.0], [7.0, 6.0, 1.0]]);
-    println!("\n3x3 Matrix (subject example):");
+    println!("\n3x3 Matrix (reference example):");
     m.print();
     println!("Determinant: {}", m.determinant());
 
-    // 4x4 matrix from subject example
+    // 4x4 matrix from the reference examples
     let m = Matrix::from([
         [8.0, 5.0, -2.0, 4.0],
         [4.0, 2.5, 20.0, 4.0],
         [8.0, 5.0, 1.0, 4.0],
         [28.0, -4.0, 17.0, 1.0],
     ]);
-    println!("\n4x4 Matrix (subject example):");
+    println!("\n4x4 Matrix (reference example):");
     m.print();
     println!("Determinant: {}", m.determinant());
 
@@ -783,9 +783,9 @@ fn exercise_12() {
         Err(e) => println!("Error: {:?}", e),
     }
 
-    // Example from subject
+    // Reference example
     let m = Matrix::from([[-7.0, 5.0], [4.0, 6.0]]);
-    println!("\nExample from subject:");
+    println!("\nReference example:");
     m.print();
     println!("Inverse:");
     match m.inverse() {

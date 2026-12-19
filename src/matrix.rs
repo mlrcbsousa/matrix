@@ -1425,7 +1425,7 @@ mod tests {
         }
 
         #[test]
-        fn test_row_echelon_subject_example() {
+        fn test_row_echelon_reference_example() {
             let m = Matrix::from([
                 [8.0, 5.0, -2.0, 4.0, 28.0],
                 [4.0, 2.5, 20.0, 4.0, -4.0],
@@ -1438,7 +1438,7 @@ mod tests {
             assert_eq!(rref.data[0][1], 0.625);
             assert_eq!(rref.data[0][2], 0.0);
             assert_eq!(rref.data[0][3], 0.0);
-            assert!((rref.data[0][4] - (-12.1666667)).to_f32().abs() < 1e-6);
+            assert!((rref.data[0][4] - (-12.166_667)).to_f32().abs() < 1e-6);
 
             // Check second row - [0.0, 0.0, 1.0, 0.0, -3.6666667]
             assert_eq!(rref.data[1][0], 0.0);
@@ -1554,7 +1554,7 @@ mod tests {
             let m = Matrix::from([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
             assert_eq!(m.determinant(), 1.0);
 
-            // Test example from subject
+            // Reference example
             let m = Matrix::from([[8.0, 5.0, -2.0], [4.0, 7.0, 20.0], [7.0, 6.0, 1.0]]);
             assert_eq!(m.determinant(), -174.0);
 
@@ -1574,7 +1574,7 @@ mod tests {
             ]);
             assert_eq!(m.determinant(), 1.0);
 
-            // Test example from subject
+            // Reference example
             let m = Matrix::from([
                 [8.0, 5.0, -2.0, 4.0],
                 [4.0, 2.5, 20.0, 4.0],
@@ -1708,7 +1708,7 @@ mod tests {
         }
 
         #[test]
-        fn test_inverse_from_subject() {
+        fn test_inverse_reference_example() {
             let u = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
             let inv = u.inverse().unwrap();
             let expected = Matrix::from([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
@@ -1722,9 +1722,9 @@ mod tests {
             let u = Matrix::from([[8., 5., -2.], [4., 7., 20.], [7., 6., 1.]]);
             let inv = u.inverse().unwrap();
             let expected = Matrix::from([
-                [0.649425287, 0.097701149, -0.655172414],
-                [-0.781609195, -0.126436782, 0.965517241],
-                [0.143678161, 0.074712644, -0.206896552],
+                [0.649_425_27, 0.097_701_15, -0.655_172_4],
+                [-0.781_609_2, -0.126_436_78, 0.965_517_2],
+                [0.143_678_16, 0.074_712_64, -0.206_896_56],
             ]);
             for i in 0..3 {
                 for j in 0..3 {

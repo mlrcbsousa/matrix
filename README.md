@@ -1,104 +1,43 @@
 # matrix
 
-This repository contains the **matrix** project for [42 School](https://www.42network.org/), implementing a linear algebra library in Rust. The project focuses on implementing vector and matrix operations from scratch.
+A linear algebra library written from scratch in Rust, with no dependencies: vectors and matrices over any scalar type (`f32`, `i32`, complex), from dot products to row echelon form, determinants, inverses and rank. The same code runs in the browser as WebAssembly.
 
-- [Documentation](https://mlrcbsousa.github.io/matrix/).
+- **Docs:** https://mlrcbsousa.github.io/matrix/
+- **Playground:** https://mlrcbsousa.github.io/matrix/demo/ (edit matrices, drag a 2×2 matrix's columns and watch the determinant become an area)
+- **API reference:** https://mlrcbsousa.github.io/matrix/reference/matrix/
 
-## Project Structure
+```rust
+use matrix::Matrix;
 
-```
-matrix/
-└── src/
-    ├── lib.rs    # Library implementation
-    └── main.rs   # Demo binary
-```
-
-## Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/mlrcbsousa/matrix.git
-cd matrix
+let a = Matrix::from([[4., 7.], [2., 6.]]);
+assert_eq!(a.determinant(), 10.);
+let inv = a.inverse().unwrap(); // [[0.6, -0.7], [-0.2, 0.4]]
 ```
 
-## Usage
+## Use
 
-The project can be used both as a library and a demo binary.
-
-### Run the Demo
-
-```bash
-cargo run
+```sh
+cargo run            # the demo: every operation
+make test            # cargo test, fmt check, clippy
+make docs            # docs site in site/ with the playground and rustdoc
+make e2e             # Playwright on the built site
+make help            # every target
 ```
 
-### Use as a Library
+As a dependency:
 
-Add to your `Cargo.toml`:
 ```toml
 [dependencies]
 matrix = { git = "https://github.com/mlrcbsousa/matrix" }
 ```
 
-## Development
+## Layout
 
-### Testing
-
-Run the test suite:
-```bash
-cargo test
+```
+src/      the library (scalar, complex, vector, matrix, lerp, projection) and wasm.rs for the browser
+web/      the playground: TypeScript calling the WebAssembly module
+docs/     the docs pages (MDX)
+website/  the docs site template (Fumadocs, static export)
 ```
 
-### Code Quality
-
-Format your code:
-```bash
-cargo fmt
-```
-
-Run the linter:
-```bash
-cargo clippy -- -D warnings
-```
-
-### Documentation
-
-Generate and view documentation locally:
-```bash
-# Generate docs
-cargo doc --no-deps
-
-# Open in browser (on Unix systems)
-open target/doc/matrix/index.html
-```
-
-## Documentation
-
-The project documentation is automatically generated from code comments using `rustdoc`.
-
-- Docs URL: [mlrcbsousa.github.io/matrix/](https://mlrcbsousa.github.io/matrix/)
-
-### Deploying Documentation
-
-Documentation is automatically deployed to GitHub Pages when:
-- Changes are pushed to the **main** branch AND
-- Changes affect:
-  - Rust source files (`src/**/*.rs`)
-  - `Cargo.toml`
-  - Deploy configuration
-
-Manual deployment can be triggered from the GitHub Actions tab using the `workflow_dispatch` event.
-
-For deployment details check [`.github/workflows/deploy.yml`](/.github/workflows/deploy.yml)
-
-## Git Hooks
-
-This project uses git hooks for quality control. The following checks run automatically before each commit:
-
-- Test suite (`cargo test`)
-- Code formatting (`cargo fmt`)
-- Linting (`cargo clippy`)
-- Documentation generation (`cargo doc`)
-- Demo build (`cargo build`)
-
-These hooks are managed through `cargo-husky` and will be installed automatically when you build the project.
+Personal learning project, and my first Rust code.

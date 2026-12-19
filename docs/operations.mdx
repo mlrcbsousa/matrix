@@ -1,0 +1,41 @@
+---
+title: Operations
+description: "Every vector and matrix operation in the library, what it means, and how it is computed: from linear combination to rank, determinant and inverse."
+---
+
+## Vectors
+
+| Operation | Method | How |
+| --- | --- | --- |
+| add, subtract, scale | `u.add(&v)`, `u.sub(&v)`, `u.scl(k)` | element by element, in place |
+| linear combination | `linear_combination(&[u, v], &[a, b])` | a·u + b·v |
+| interpolation | `lerp(u, v, t)` | u + t·(v − u); works for scalars, vectors and matrices |
+| dot product | `u.dot(&v)` | sum of products |
+| norms | `norm_1`, `norm`, `norm_inf` | sum of absolute values, Euclidean length, largest absolute value |
+| cosine | `angle_cos(&u, &v)` | u·v / (‖u‖‖v‖) |
+| cross product | `cross_product(&u, &v)` | 3D only |
+
+## Matrices
+
+| Operation | Method | How |
+| --- | --- | --- |
+| product | `a.mul_mat(&b)`, `a.mul_vec(&v)` | rows of A dotted with columns of B |
+| trace | `a.trace()` | sum of the diagonal |
+| transpose | `a.transpose()` | rows become columns |
+| row echelon form | `a.row_echelon()` | Gaussian elimination with partial pivoting, reduced: every pivot is 1 and the only non-zero in its column |
+| determinant | `a.determinant()` | ad − bc for 2×2, cofactor expansion along the first row for 3×3 and 4×4 |
+| inverse | `a.inverse()` | the adjugate divided by the determinant; `Err(Singular)` when it is 0 |
+| rank | `a.rank()` | the non-zero rows of the row echelon form |
+| projection | `projection(fov, ratio, near, far)` | a 4×4 perspective matrix, the kind a 3D renderer uses |
+
+## What the determinant means
+
+A 2×2 matrix sends the unit square to the parallelogram built on its two columns. The determinant is that parallelogram's area, negative when the matrix flips the plane over. When it is 0 the square is squashed flat, nothing can undo that, and the matrix has no inverse.
+
+The [playground](/demo/#op=det&a=1.5,0.5;0.25,1.25) draws this: drag the two column vectors and the area follows.
+
+## Limits
+
+- The determinant and the inverse stop at 4×4. Cofactor expansion grows as n!, so a general library would use LU decomposition instead.
+- Floats are compared exactly: a determinant of 1e-8 counts as invertible. A tolerance would be the next fix.
+- Size mismatches panic instead of returning an error.

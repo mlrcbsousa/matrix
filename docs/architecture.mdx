@@ -1,0 +1,39 @@
+---
+title: Architecture
+description: "How the library is built: one Scalar trait, generic Vector and Matrix types, operator traits for lerp, and a small C-style interface that the WebAssembly playground calls."
+---
+
+## Files
+
+```
+src/
+├── scalar.rs      Scalar trait, implemented for f32 and i32
+├── complex.rs     Complex (two f32) and its Scalar implementation
+├── vector.rs      Vector<K>, norms, dot, cross, linear combination, angle
+├── matrix.rs      Matrix<K>, products, trace, transpose, row echelon, det, inverse, rank
+├── lerp.rs        lerp for anything that adds and scales
+├── projection.rs  the perspective projection matrix
+├── lib.rs         the public API
+├── wasm.rs        exports for the browser (only built for wasm32)
+└── main.rs        the demo binary
+```
+
+## One trait for every scalar
+
+`Scalar` asks for copy, the four operators and their assigning forms, negation, comparison, printing, `zero()`, `one()` and `to_f32()` (the size used to pick pivots and compute norms). Everything else is generic over it, so `Matrix<Complex>` gets row echelon form and determinants for free.
+
+`lerp` only needs `+=`, `-=` and `*= f32`, so the same function interpolates numbers, vectors and matrices.
+
+## The WebAssembly bridge
+
+The crate builds as both an `rlib` (for Rust users) and a `cdylib`. For `wasm32-unknown-unknown`, `src/wasm.rs` adds a few plain functions with no bindings generator:
+
+- a static buffer of 48 `f32`: A at 0..16, B at 16..32, the result at 32..48, row-major
+- one export per operation, such as `determinant(n)` or `mul_mat(rows, inner, cols)`
+- sizes outside 1×1 to 4×4 are refused with −1, before the library can panic
+
+The page writes into the buffer through a `Float32Array` over the module's memory and reads the result back. Built with `opt-level = "s"`, LTO and `panic = "abort"`, the module is about 37 KB and is inlined into the page.
+
+## Choices I would revisit
+
+The library was my first Rust code. `data` is public on both types, mismatched sizes panic, and there are more tests than a library usually needs, written to pin each operation to its expected output.
