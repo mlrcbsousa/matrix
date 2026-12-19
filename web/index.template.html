@@ -33,10 +33,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
   :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e;
-    --grid: rgba(29, 63, 216, .35); --area-fill: rgba(29, 63, 216, .18); --flip-fill: rgba(179, 38, 30, .18); --i: #1b7a3a; --j: #b3261e;
+    --grid: rgba(29, 63, 216, .35); --area-fill: rgba(29, 63, 216, .18); --flip-fill: rgba(179, 38, 30, .18); --i: #1b7a3a; --j: #b3261e; --k: #9a5b00;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
   @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80;
-    --grid: rgba(123, 147, 255, .4); --area-fill: rgba(123, 147, 255, .22); --flip-fill: rgba(255, 138, 128, .22); --i: #6fd38f; --j: #ff8a80; } }
+    --grid: rgba(123, 147, 255, .4); --area-fill: rgba(123, 147, 255, .22); --flip-fill: rgba(255, 138, 128, .22); --i: #6fd38f; --j: #ff8a80; --k: #f0b45a; } }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); font-variant-ligatures: none; }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
@@ -68,6 +68,11 @@
   #plane { width: 100%; aspect-ratio: 1; max-height: 460px; touch-action: none; display: block; background: var(--bg); border-radius: 6px; border: 1px solid var(--border); }
   #plane-card[data-on=false] #plane { display: none; }
   #plane-card[data-on=true] #plane-off { display: none; }
+  #plane-card .row h2 { flex: 1; }
+  #btn3d[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 -3px var(--accent); }
+  #btn3d[aria-busy=true] { opacity: .6; }
+  #space { width: 100%; aspect-ratio: 1; max-height: 460px; overflow: hidden; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); }
+  #plane-card[data-mode="3d"] #plane, #plane-card[data-mode="3d"] .hint2d, #plane-card:not([data-mode="3d"]) #space, #plane-card:not([data-mode="3d"]) .hint3d, #plane-card[data-on=false] #space { display: none; }
   .hint { margin: 0; font: 12px var(--mono); color: var(--faint); }
   footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
   footer a { color: inherit; }
@@ -110,10 +115,12 @@
   </section>
   </div>
   <section class="card" id="plane-card" aria-label="The plane">
-    <h2>A as a transform of the plane</h2>
+    <div class="row"><h2 id="plane-title">A as a transform of the plane</h2><button id="btn3d" aria-pressed="false" title="3D view (t)">3D</button></div>
     <canvas id="plane" aria-label="the unit square and its image under A"></canvas>
+    <div id="space" aria-label="the unit cube and its image under A"></div>
     <p class="hint" id="plane-off">Set A to 2×2 to draw it.</p>
-    <p class="hint">Drag the tips of î and ĵ, the columns of A. The dashed square has area 1; its image has area |det A|, red when A flips the plane.</p>
+    <p class="hint hint2d">Drag the tips of î and ĵ, the columns of A. The dashed square has area 1; its image has area |det A|, red when A flips the plane.</p>
+    <p class="hint hint3d">Drag to turn the view. The dashed cube has volume 1; for a 2×2 or 3×3 A its image has volume |det A|, red when A flips space. A 4×4 A acts on (x, y, z, 1) and divides by w, so it can move and project. Key t toggles 3D.</p>
   </section>
   </div>
 </main>

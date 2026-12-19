@@ -27,6 +27,8 @@ const html = readFileSync("index.template.html", "utf8")
   .replace("__SHA__", sha)
   .replaceAll("__SITE_URL__", siteUrl);
 writeFileSync("dist/index.html", html);
+// The 3D view: three.js, loaded only when it is opened (ADR 0015 in 42-pipeline).
+await build({ entryPoints: ["src/mode3d.ts"], bundle: true, format: "iife", minify: true, legalComments: "none", target: "es2022", outfile: "dist/mode3d.js" });
 try { copyFileSync("../docs/assets/og-demo.jpg", "dist/og.jpg"); } catch { console.warn("no og-demo.jpg yet: npm run og"); } // link-preview card
 writeFileSync("dist/version.json", JSON.stringify(stamp, null, 2) + "\n");
 console.log("dist/index.html", version, html.length, "bytes");
