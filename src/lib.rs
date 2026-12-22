@@ -31,7 +31,7 @@
 //! it was to make sure every operation behaved exactly as specified.
 //!
 //! If you find any issues or have suggestions for improvements, please open an issue on the
-//! [GitHub repository](https://github.com/mlrcbsousa/matrix).
+//! [GitHub repository](https://github.com/mlrcbsousa/linear-algebra).
 
 mod complex;
 mod lerp;

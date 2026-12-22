@@ -2,10 +2,10 @@
 name = "matrix"
 version = "0.1.0"
 edition = "2021"
-authors = ["Manuel Sousa <mlrcbsousa@gmail.com>"]
+authors = ["Manuel Sousa"]
 description = "A linear algebra library for matrix operations"
-documentation = "https://mlrcbsousa.github.io/matrix/"
-repository = "https://github.com/mlrcbsousa/matrix"
+documentation = "https://mlrcbsousa.github.io/linear-algebra/"
+repository = "https://github.com/mlrcbsousa/linear-algebra"
 
 [dependencies]
 
